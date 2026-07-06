@@ -16,9 +16,9 @@ function createAuthToken(user) {
 
 function setAuthCookie(res, token) {
     res.cookie("token", token, {
-        httpOnly: true, // not readable from JS — an XSS can't steal the session
+        httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: TOKEN_MAX_AGE_MS
     })
 }
