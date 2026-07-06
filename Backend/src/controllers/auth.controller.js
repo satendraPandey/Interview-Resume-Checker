@@ -162,7 +162,11 @@ async function logoutUserController(req, res) {
         await tokenBlacklistModel.create({ token })
     }
 
-    res.clearCookie("token")
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    })
 
     res.status(200).json({
         message: "User logged out successfully"
@@ -180,7 +184,11 @@ async function getMeController(req, res) {
 
     if (!user) {
         // valid token but the account no longer exists
-        res.clearCookie("token")
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        })
         return res.status(401).json({
             message: "User not found"
         })
