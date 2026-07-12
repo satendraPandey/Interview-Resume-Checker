@@ -63,8 +63,17 @@ let browserPromise = null
 
 function getBrowser() {
     if (!browserPromise) {
-        browserPromise = puppeteer.launch().then(browser => {
-            browser.once("disconnected", () => { browserPromise = null })
+        browserPromise = puppeteer.launch({
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+            headless: true,
+            args: [
+                "--no-sandbox",
+                "--disable-setuid-sandbox"
+            ]
+        }).then(browser => {
+            browser.once("disconnected", () => {
+                browserPromise = null
+            })
             return browser
         }).catch(err => {
             browserPromise = null
